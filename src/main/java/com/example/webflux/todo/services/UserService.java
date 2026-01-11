@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.example.webflux.todo.model.dao.UserModel;
+import com.example.webflux.todo.model.dto.CookiePayload;
 import com.example.webflux.todo.model.dto.JWTPayload;
 import com.example.webflux.todo.model.request.CreateUserRequest;
 import com.example.webflux.todo.model.request.LoginRequest;
@@ -66,4 +67,23 @@ public class UserService {
                 });
     }
 
+    public Mono<ResponseEntity<UserResponse>> getMyData(CookiePayload cookie){
+        JWTPayload payload = jwtService.decode(cookie.getToken(), JWTPayload.class);
+        String id = payload.getId();
+
+        return userRepository.findById(id)
+        .flatMap(model->Mono.just(
+            ResponseEntity.ok().body(mapUserModelToUserResponse(model))
+            )
+        );
+    } 
+
+    private UserResponse mapUserModelToUserResponse(UserModel model){
+        return UserResponse.builder()
+                    .id(model.getId())
+                    .username(model.getUsername())
+                    .name(model.getName())
+                    .createdDatetime(model.getCreatedDatetime())
+                    .build();
+    }
 }
