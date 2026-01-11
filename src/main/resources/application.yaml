@@ -2,7 +2,9 @@ spring:
     application:
         name: todo
     mongodb:
-        uri: mongodb://root:example@localhost:27017/todo?authSource=admin
+        database: todo
+        authentication-database: admin
+        uri: mongodb://root:example@localhost:27017/
 
 server:
   port: 8080
