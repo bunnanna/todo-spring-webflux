@@ -17,6 +17,7 @@ import com.example.webflux.todo.model.request.LoginRequest;
 import com.example.webflux.todo.model.response.CreateUserResponse;
 import com.example.webflux.todo.model.response.UserResponse;
 import com.example.webflux.todo.repositories.UserRepository;
+import com.mongodb.DuplicateKeyException;
 
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
@@ -35,6 +36,12 @@ public class UserService {
                                             .createdDatetime(Instant.now().toEpochMilli())
                                             .build();
         return userRepository.save(model)
+        .onErrorResume(throwable->{
+            if(throwable instanceof DuplicateKeyException){
+                return Mono.error(new ResponseStatusException(HttpStatus.CONFLICT,"CONFLICT"));
+            }
+            return Mono.error(new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,"SERVICE_UNAVAILABLE"));
+        })
         .flatMap(savedModel-> Mono.just(
                 ResponseEntity.ok(mapUserModelToCreateUserResponse(savedModel))
             )
