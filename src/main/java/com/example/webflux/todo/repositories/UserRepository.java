@@ -8,5 +8,5 @@ import reactor.core.publisher.Mono;
 
 
 public interface UserRepository extends ReactiveMongoRepository<UserModel,String> {
-    Mono<UserModel> findById(String id);
+    Mono<UserModel> findByUsername(String username);
 }
